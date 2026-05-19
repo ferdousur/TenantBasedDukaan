@@ -1,0 +1,23 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio Cache and Souce Control
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider & JetBrains IDEs
+.idea/
+*.sln.iml
+
+# NuGet Packages
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Crash dumps and logs
+*.log
+*.crash
