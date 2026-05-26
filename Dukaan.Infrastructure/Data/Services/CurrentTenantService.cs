@@ -22,4 +22,8 @@ public class CurrentTenantService : ICurrentTenantService
             return _httpContextAccessor.HttpContext.Items["TenantId"] as Guid?;
         }
     }
+    public Guid? GetCurrentTenantId()
+    {
+        return TenantId;
+    }
 }

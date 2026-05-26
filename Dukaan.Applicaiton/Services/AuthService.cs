@@ -1,8 +1,7 @@
-using Dukaan.Application.Interfaces;
-using System.Security.Claims;
 using Dukaan.Application.Dtos;
+using Dukaan.Application.Interfaces;
 
-namespace Dukaan.Infrastructure.Data.Services;
+namespace Dukaan.Application.Services;
 
 public class AuthService : IAuthService
 {

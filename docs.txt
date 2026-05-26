@@ -1,14 +1,21 @@
+
 //Solution Project Initialze 
 dotnet new sln -n Dukaan
+
+
 
 //Host WebApi Project
 dotnet new webapi -n Dukaan.Host
 
+
+
 //classlib project 
 dotnet new classlib -n Dukaan.Applicaiton
 
+
 //classlib project 
 dotnet new classlib -n Dukaan.Domain
+
 
 //classlib project 
 dotnet new classlib -n Dukaan.Infrastructure
@@ -46,7 +53,6 @@ dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add package Swashbuckle.AspNetCore
 dotnet add package Swashbuckle.AspNetCore.SwaggerUI
 
-
 ## Migration Releted Command
 # Migration Add
 dotnet ef migrations add InitialCreate --project Dukaan.Infrastructure --startup-project Dukaan.Host
@@ -66,4 +72,25 @@ dotnet ef database update InitialCreate --project Dukaan.Infrastructure --startu
 # Rollback to 0 (সব migration undo)
 dotnet ef database update 0 --project Dukaan.Infrastructure --startup-project Dukaan.Host
 
+{
+  "firstName": "Ferdous",
+  "lastName": "Rahman",
+  "email": "ferdousur.info@gmail.com",
+  "phone": "01788777578",
+  "address": "dhaka",
+  "password": "Test@123"
+}
 
+
+{
+  "email": "ferdousur.info@gmail.com",
+  "password": "Test@123"
+}
+
+
+{
+  "storeName": "The Easy Shop",
+  "slug": "Easy-Dhaka-Jog",
+  "category": "Mudi",
+  "country": "BD"
+}

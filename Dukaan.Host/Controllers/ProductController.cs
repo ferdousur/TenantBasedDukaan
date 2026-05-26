@@ -1,4 +1,4 @@
-
+using Dukaan.Application.Common;
 using Dukaan.Application.Dtos;
 using Dukaan.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -7,24 +7,27 @@ using Microsoft.AspNetCore.Mvc;
 namespace Dukaan.Host.Controllers;
 
 [ApiController]
-[Route("/api/controller")]
+[Route("/api/[controller]")]
 [Authorize]
 public class ProductController : ControllerBase
 {
-  
-    private readonly IProductService _productService;
-
-    public ProductController(IProductService productService)
+    private readonly IProductService _service; 
+    public ProductController( IProductService service)
     {
-            _productService=productService;
+        _service=service;
     }
 
-    [HttpPost("product")] 
-    public async Task<IActionResult> ProductRegister( PoductCreateDto request)
+    [HttpPost]
+    public async Task<IActionResult> CreateProductAsync(ProductCreateDto dto)
     {
-        var result= await _productService.AddAsync(request); 
-
-        return Ok(result); 
+        var result= await _service.CreateProductAsync(dto);
+        return Ok(result);
     }
-    
+
+    [HttpGet]
+    public async Task<IActionResult> GetALlProductAsync([FromQuery]PaginationParams dto)
+    {
+        var result= await _service.GetAllProduct(dto);
+        return Ok(result);
+    }
 }

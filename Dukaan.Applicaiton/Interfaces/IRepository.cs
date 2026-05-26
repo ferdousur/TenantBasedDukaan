@@ -1,10 +1,16 @@
+using System.Linq.Expressions;
+using Dukaan.Application.Common;
 
 namespace Dukaan.Application.Interfaces;
 
 public interface IRepository<T>
 {
-    public Task<T?> GetByIdAsync(Guid id);
-    public Task<IEnumerable<T>?> GetAllTanetAsync();
-    public Task AddAsync(T entity);
-    public Task SaveChangesAsync();
+    Task<T> CreateAsync(T entity);
+    Task<PagedResult<T>> PaginatedGetAll(
+    int pageNumber, 
+    int pageSize, 
+    Expression<Func<T, bool>> predicate = null, 
+    bool changeTracker = false, 
+    params string[] includes);
+    
 }

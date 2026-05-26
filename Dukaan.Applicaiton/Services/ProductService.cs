@@ -1,52 +1,73 @@
+using Dukaan.Application.Common;
 using Dukaan.Application.Dtos;
 using Dukaan.Application.Interfaces;
 using Dukaan.Domain.Entities;
 
-namespace Dukaan.Application.Interfaces; 
+namespace Dukaan.Application.Services;
 
-public class ProductService : IProductService 
+public class ProductService : IProductService
 {
     private readonly IRepository<Product> _repo; 
     public ProductService(IRepository<Product> repo)
     {
         _repo=repo; 
     }
-
-    public async Task<PoductResponseDto> AddAsync(PoductCreateDto dto )
+    public async Task<ProductResponseDto> CreateProductAsync(ProductCreateDto dto)
     {
         var Product= new Product
         {
-             Name=dto.Name, 
-             Description= dto.Description, 
-             Price=dto.Price, 
-             StockQuantity=dto.StockQuantity, 
-             ImageUrl=dto.ImageUrl
-           
-             //interceptor auto id input kore dibo thats why id no need here 
+            Name=dto.name, 
+            Price=dto.price, 
+            IsActive=true, 
+            ProductCategories=new List<ProductCategory>
+            {
+                new ProductCategory
+                {
+                    CategoryId=dto.CategoryId
+                }
+            }
         };
-        await _repo.AddAsync(Product);
 
-        await _repo.SaveChangesAsync();
+        var saveProduct= await _repo.CreateAsync(Product); 
+        var categoryIds=saveProduct.ProductCategories?.Any()==true ? 
+        saveProduct.ProductCategories.Select(pc=> pc.CategoryId).ToList()
+        : new List<Guid> {dto.CategoryId}; 
 
-        var response= new PoductResponseDto
-        {
-            ProductId=Product.Id, 
-            Name=Product.Name, 
-            Price=Product.Price, 
-            ImageUrl=Product.ImageUrl, 
-            StockQuantity=Product.StockQuantity
-        }; 
-
-        return response; 
+        return new ProductResponseDto
+        (
+            saveProduct.Id, 
+            saveProduct.Name, 
+            saveProduct.Price, 
+            categoryIds
+        );
     }
 
-    public Task<List<PoductResponseDto>> GetAllProductAsync()
+    public async Task<PagedResult<ProductResponseDto>> GetAllProduct(PaginationParams dto)
     {
-        throw new NotImplementedException();
-    }
+        var PagedResult= await _repo.PaginatedGetAll(
+            dto.PageNumber, 
+            dto.PageSize,
+            predicate: null!,
+            changeTracker:false,
+            includes:[nameof(Product.ProductCategories)]);
 
-    public Task SaveChangesAsync()
-    {
-        throw new NotImplementedException();
+        var productdto=PagedResult.Items.Select(product=> new ProductResponseDto 
+        (
+            product.Id,
+            product.Name,
+            product.Price, 
+            product.ProductCategories
+                .Select(c=> c.CategoryId)
+                .ToList()
+        )).ToList();
+
+
+       return new PagedResult<ProductResponseDto>
+       {
+           Items=productdto, 
+           PageNumber=PagedResult.PageNumber, 
+           PageSize=PagedResult.PageSize, 
+           TotalCount=PagedResult.TotalCount
+       };
     }
 }

@@ -1,11 +1,10 @@
-
+using Dukaan.Application.Common;
 using Dukaan.Application.Dtos;
 
 namespace Dukaan.Application.Interfaces;
 
 public interface IProductService
 {
-    Task<PoductResponseDto> AddAsync(PoductCreateDto dto );
-    Task<List<PoductResponseDto>> GetAllProductAsync(); 
-    Task SaveChangesAsync();
+    Task<ProductResponseDto> CreateProductAsync(ProductCreateDto dto);
+    Task<PagedResult<ProductResponseDto>> GetAllProduct(PaginationParams dto);
 }

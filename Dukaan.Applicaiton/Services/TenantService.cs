@@ -1,8 +1,9 @@
 
 using Dukaan.Application.Dtos;
+using Dukaan.Application.Interfaces;
 using Dukaan.Domain.Entities;
 
-namespace Dukaan.Application.Interfaces; 
+namespace Dukaan.Application.Services;
 
 public class TenantService : ITenantService
 {
@@ -24,9 +25,7 @@ public class TenantService : ITenantService
              //interceptor auto id input kore dibo thats why id no need here 
 
         };
-        await _repo.AddAsync(Tenant);
-
-        await _repo.SaveChangesAsync();
+        await _repo.CreateAsync(Tenant);
 
         return Tenant.Id; 
     }

@@ -1,6 +1,5 @@
 using Npgsql;
 using System.Text;
-using Dukaan.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Dukaan.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -10,10 +9,12 @@ using Microsoft.IdentityModel.Tokens;
 using Dukaan.Infrastructure.Data.Seeders;
 using Dukaan.Infrastructure.Data.Services;
 using Dukaan.Infrastructure.Data.DbContext;
-using Dukaan.Infrastructure.Data.Repository;
 using Dukaan.Infrastructure.Data.Interceptors;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Dukaan.Host.Middleware;
+using Microsoft.OpenApi;
+using Dukaan.Application.Services;
+using Dukaan.Infrastructure.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +22,26 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+    });
+});
 builder.Services.AddControllers();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
@@ -50,16 +70,19 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>)); 
+
 builder.Services.AddScoped<IUserService, UserService>(); 
 builder.Services.AddScoped<IAuthService, AuthService>(); 
 builder.Services.AddScoped<IDataSeeder, DataSeeder>(); 
+builder.Services.AddScoped<ITenantService,TenantService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ICurrentTenantService, CurrentTenantService>();
-builder.Services.AddScoped<IRepository<Tenant>, TenantRepository>();
-builder.Services.AddScoped<IRepository<Product>, ProductRepository>();
 
-builder.Services.AddScoped<ITenantService,TenantService>();
+
+builder.Services.AddScoped<ICategoryService,CategoryService>();
 builder.Services.AddScoped<IProductService,ProductService>();
+
 builder.Services.AddScoped<IdInterceptor>();
 
 var app = builder.Build();
@@ -83,6 +106,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.MapOpenApi();
 }
 
 app.Run();
